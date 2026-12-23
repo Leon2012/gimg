@@ -73,7 +73,6 @@ func usage() {
 func checkError(err error) {
 	if err != nil {
 		panic(err)
-		os.Exit(-2)
 	}
 }
 

@@ -1,6 +1,6 @@
 module github.com/Leon2012/gimg
 
-go 1.24.5
+go 1.21
 
 require (
 	github.com/bradfitz/gomemcache v0.0.0-20260422231931-4d751bb6e37c
