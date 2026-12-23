@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io/ioutil"
+
 	_ "mime/multipart"
 	"net/http"
 	"strconv"
@@ -152,7 +152,7 @@ func (z *ZHttpd) doUpload() {
 	}
 	defer file.Close()
 
-	data, err := ioutil.ReadAll(file)
+	data, err := io.ReadAll(file)
 	if err != nil {
 		z.doError(err, 500)
 		return

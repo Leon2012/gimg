@@ -1,8 +1,8 @@
 package gimg
 
 import (
-	"code.google.com/p/gcfg"
 	_ "errors"
+	"gopkg.in/gcfg.v1"
 	_ "strings"
 )
 

@@ -1,68 +1,61 @@
 # Gimg
 
-- - -
-Gimg是[zimg](https://github.com/buaazp/zimg)的golang版本。
+Gimg is a Go implementation of [zimg](https://github.com/buaazp/zimg), a lightweight image storage and processing server.
 
-完全兼容zimg的文件目录储存格式，支持文件和类Redis协议(SSDB)储存。
+It is fully compatible with zimg's on-disk directory layout and supports both local file storage and SSDB (Redis-protocol) storage. Images can be uploaded over HTTP and retrieved with on-the-fly resizing, cropping and format conversion.
 
-环境要求：
+## Features
 
-* 操作系统： ubuntu/debian/osx
-* golang版本： >= 1.4
-* ImageMagick版本： = 6.8.5-X
+- HTTP upload and download of images, addressed by MD5
+- On-the-fly thumbnail generation (resize / crop / proportion scaling) via URL parameters
+- Image info endpoint (`/info?md5=...`)
+- Storage backends: local filesystem, SSDB
+- Optional memcache layer and ETag support
+- Configurable output format and JPEG quality
 
+## Requirements
 
+- Go >= 1.21 (Go modules)
+- ImageMagick 7 with MagickWand development headers
+  - Ubuntu/Debian: `sudo apt-get install libmagickwand-dev pkg-config`
+  - macOS: `brew install imagemagick pkg-config`
 
-# Install
+## Build
 
-- - -
-## Ubuntu/Debian
+```bash
+git clone https://github.com/Leon2012/gimg.git
+cd gimg
+go build -o gimg ./build
+```
 
-- - -
-	wget http://www.magickwand.org/download/releases/ImageMagick-6.8.5-10.tar.gz
-	tar zxvf ImageMagick-6.8.5-10.tar.gz
-	cd ImageMagick-6.8.5-10/
-	./configure
-	make & make install
-	ldconfig /usr/local/lib
-- - -
-## OSX
+## Run
 
-- - -
-	brew install ImageMagick
-	
-- - -
-## 安装
-- - -
-	go get github.com/gographics/imagick/imagick
-	go get code.google.com/p/gcfg
-	go get github.com/garyburd/redigo/redis
-	go get github.com/Leon2012/gimg
-	cd $GOPATH/src/github.com/Leon2012/gimg/build/
-	go build -o gimg
-	./gimg --config=./conf/config.ini
-	
-	
-## Demo
----
-[http://182.92.189.64:8081/a258607b53444f32208e864f44a06b93](http://182.92.189.64:8081/a258607b53444f32208e864f44a06b93)
+```bash
+./gimg --config=./build/conf/config.ini
+```
 
-[http://182.92.189.64:8081/info?md5=a258607b53444f32208e864f44a06b93](http://182.92.189.64:8081/info?md5=a258607b53444f32208e864f44a06b93)
+The server listens on the host/port from the `[system]` section of the config file (default `0.0.0.0:4869`).
 
-[http://182.92.189.64:8081/a258607b53444f32208e864f44a06b93?w=100&h=100&x=-1&y=-1](http://182.92.189.64:8081/a258607b53444f32208e864f44a06b93?w=100&h=100&x=-1&y=-1)
+## Usage
 
-[http://182.92.189.64:8081/a258607b53444f32208e864f44a06b93?r=45](http://182.92.189.64:8081/a258607b53444f32208e864f44a06b93?r=45)
+Upload an image:
 
-[http://182.92.189.64:8081/a258607b53444f32208e864f44a06b93?g=1](http://182.92.189.64:8081/a258607b53444f32208e864f44a06b93?g=1)
+```bash
+curl -F "upload_file=@photo.jpg" http://127.0.0.1:4869/upload
+```
 
-[http://182.92.189.64:8081/a258607b53444f32208e864f44a06b93?f=png](http://182.92.189.64:8081/a258607b53444f32208e864f44a06b93?f=png)
+The response contains the MD5 of the stored image. Fetch it back, optionally scaled:
 
-	
-	
-	
+```
+http://127.0.0.1:4869/<md5>
+http://127.0.0.1:4869/<md5>?w=200&h=200
+http://127.0.0.1:4869/info?md5=<md5>
+```
 
-	
-	
+## Configuration
 
+See [`build/conf/config.ini`](build/conf/config.ini) for all options: listen address, cache headers, ETag, logging, default output format/quality, cache and storage backends.
 
+## License
 
+[Apache-2.0](LICENSE)

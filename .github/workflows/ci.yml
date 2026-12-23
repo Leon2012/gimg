@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - name: Install Go and ImageMagick 7 development headers
+        run: apt-get update && apt-get install -y golang-go libmagickwand-dev pkg-config git ca-certificates
+      - uses: actions/checkout@v4
+      - name: Vet
+        run: go vet ./...
+      - name: Build
+        run: go build -o gimg ./build
+      - name: Test
+        run: go test ./...
